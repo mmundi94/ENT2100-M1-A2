@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Practice Activity: Readiness Builder</title>
+<style>
+  :root{
+    --yellow:#ffff02;
+    --ink:#141414;
+    --paper:#ffffff;
+    --bg:#fbfbf7;
+    --line:#e7e7df;
+    --grey:#606058;
+    --strong:#1f7a43;
+    --strongbg:#eaf6ee;
+    --ok:#8a6d00;
+    --okbg:#fbf4dc;
+    --weak:#a23a2a;
+    --weakbg:#fbeae6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:'Plus Jakarta Sans','Segoe UI',system-ui,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.6;
+    padding:40px 18px 70px;
+  }
+  .wrap{max-width:720px;margin:0 auto;}
+
+  header{margin-bottom:26px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--grey);}
+  .eyebrow b{color:var(--ink);font-weight:700;}
+  h1{font-size:32px;font-weight:800;line-height:1.12;margin:10px 0 6px;}
+  h1 .hl{background:linear-gradient(transparent 62%, var(--yellow) 62%);padding:0 2px;}
+  .sub{font-size:15px;color:var(--grey);max-width:560px;}
+
+  /* Stepper */
+  .stepper{display:flex;gap:8px;margin:24px 0 8px;}
+  .dot{
+    flex:1;height:6px;border-radius:99px;background:#e7e7df;transition:background .3s;
+  }
+  .dot.done{background:var(--ink);}
+  .dot.active{background:var(--yellow);}
+  .meta{display:flex;justify-content:space-between;font-size:12px;color:var(--grey);font-weight:600;margin-bottom:26px;}
+
+  /* Card */
+  .card{
+    background:var(--paper);border:1px solid var(--line);border-radius:18px;
+    box-shadow:0 1px 0 rgba(0,0,0,.02);padding:30px 30px 26px;
+  }
+  .trait{
+    display:inline-block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    font-weight:800;color:var(--ink);border:2px solid var(--yellow);
+    border-radius:99px;padding:5px 13px;margin-bottom:18px;background:linear-gradient(transparent 55%, var(--yellow) 55%);
+  }
+  .situation{font-size:18px;font-weight:700;line-height:1.4;margin-bottom:6px;}
+  .prompt{font-size:14px;color:var(--grey);margin-bottom:20px;}
+
+  .opts{display:flex;flex-direction:column;gap:12px;}
+  .opt{
+    display:flex;gap:14px;align-items:flex-start;text-align:left;font:inherit;
+    font-size:15px;cursor:pointer;background:var(--paper);color:var(--ink);
+    border:1.5px solid var(--line);border-radius:12px;padding:15px 17px;
+    transition:border-color .15s,background .15s,transform .05s;
+  }
+  .opt .letter{
+    width:26px;height:26px;flex-shrink:0;border-radius:8px;background:var(--bg);
+    border:1px solid var(--line);font-weight:800;font-size:13px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .opt:hover:not(:disabled){border-color:var(--ink);}
+  .opt:active:not(:disabled){transform:scale(.995);}
+  .opt:disabled{cursor:default;opacity:1;}
+  .opt.sel-strong{border-color:var(--strong);background:var(--strongbg);}
+  .opt.sel-ok{border-color:var(--ok);background:var(--okbg);}
+  .opt.sel-weak{border-color:var(--weak);background:var(--weakbg);}
+  .opt.sel-strong .letter{background:var(--strong);color:#fff;border-color:var(--strong);}
+  .opt.sel-ok .letter{background:var(--ok);color:#fff;border-color:var(--ok);}
+  .opt.sel-weak .letter{background:var(--weak);color:#fff;border-color:var(--weak);}
+
+  .fb{margin-top:18px;border-radius:12px;padding:15px 17px;font-size:14.5px;display:none;}
+  .fb.show{display:block;}
+  .fb .tier{font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:12px;display:block;margin-bottom:4px;}
+  .fb.strong{background:var(--strongbg);color:#14562f;border:1px solid #c2e4cd;}
+  .fb.ok{background:var(--okbg);color:#6b5500;border:1px solid #eeddaa;}
+  .fb.weak{background:var(--weakbg);color:#7d2c1f;border:1px solid #f0c9c0;}
+
+  .actionbar{display:flex;justify-content:flex-end;margin-top:22px;}
+  .btn{
+    font:inherit;font-weight:700;font-size:14px;cursor:pointer;border:none;
+    background:var(--ink);color:#fff;padding:12px 26px;border-radius:99px;
+    display:none;
+  }
+  .btn.show{display:inline-block;}
+  .btn:hover{filter:brightness(1.15);}
+  .btn.accent{background:var(--yellow);color:var(--ink);}
+
+  /* Result */
+  .result{display:none;text-align:center;}
+  .result.show{display:block;}
+  .result .ring{
+    width:140px;height:140px;margin:8px auto 20px;border-radius:50%;
+    background:conic-gradient(var(--yellow) var(--pct,0%), #ececdf 0);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .result .ring .inner{
+    width:108px;height:108px;border-radius:50%;background:var(--paper);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    border:1px solid var(--line);
+  }
+  .result .ring .num{font-size:34px;font-weight:800;line-height:1;}
+  .result .ring .of{font-size:12px;color:var(--grey);font-weight:600;}
+  .result h2{font-size:23px;margin-bottom:8px;}
+  .result p{color:var(--grey);font-size:15px;max-width:520px;margin:0 auto 22px;}
+  .btn.retry{display:inline-block;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Nexford University &nbsp;&middot;&nbsp; <b>ENT2100 &mdash; Section 3</b></div>
+    <h1>Practice Activity: <span class="hl">Readiness Builder</span></h1>
+    <p class="sub">Five real moments a founder faces. Pick the action that best reflects entrepreneurial readiness &mdash; then see why it works.</p>
+  </header>
+
+  <div class="stepper" id="stepper"></div>
+  <div class="meta">
+    <span id="stepLabel">Situation 1 of 5</span>
+    <span>Score: <b id="scoreNow">0</b> / 10</span>
+  </div>
+
+  <div id="cardHost"></div>
+
+  <div class="result" id="result">
+    <div class="ring" id="ring"><div class="inner"><span class="num" id="finalScore">0</span><span class="of">out of 10</span></div></div>
+    <h2 id="resTitle"></h2>
+    <p id="resMsg"></p>
+    <button class="btn retry accent" onclick="location.reload()">Start over</button>
+  </div>
+</div>
+
+<script>
+// tier: 2 = strong, 1 = acceptable, 0 = weak
+const SITUATIONS = [
+  {
+    trait: "Initiative",
+    situation: "A customer mentions a frustrating problem your product doesn't solve yet.",
+    prompt: "What's the best action?",
+    options: [
+      { t: "Ask a few more questions to understand the problem, then act on what you learn.", tier: 2,
+        fb: "Taking initiative when a customer problem appears is a core readiness trait. You move first and turn the signal into action." },
+      { t: "Note it down and wait to see if other customers say the same.", tier: 1,
+        fb: "Not wrong to gather more evidence, but readiness favors initiative. Engaging now would move you forward faster." },
+      { t: "Ignore it since it isn't part of your current plan.", tier: 0,
+        fb: "Ignoring a live customer problem is the opposite of initiative. Ready entrepreneurs act to create value when opportunities appear." }
+    ]
+  },
+  {
+    trait: "Resilience",
+    situation: "You pitch your idea to ten potential customers and nine say no.",
+    prompt: "How do you respond?",
+    options: [
+      { t: "Treat the rejections as information, look for what to improve, and keep going.", tier: 2,
+        fb: "Resilience means recovering from setbacks and pressing on. Using rejection as feedback is exactly how ready founders respond." },
+      { t: "Take a short break, then decide whether the idea is worth continuing.", tier: 1,
+        fb: "Pausing to reflect is reasonable, but pure resilience keeps momentum. Learning from the nine 'no's would serve you more." },
+      { t: "Conclude the idea has failed and drop it immediately.", tier: 0,
+        fb: "Quitting at the first wave of rejection shows low resilience. Setbacks are normal and are meant to inform your next step." }
+    ]
+  },
+  {
+    trait: "Adaptability",
+    situation: "Customer feedback shows people love one feature but find the rest confusing.",
+    prompt: "What's the best move?",
+    options: [
+      { t: "Adjust the product to focus on the feature customers value most.", tier: 2,
+        fb: "Adaptability means changing course based on what you learn. Reshaping around customer value is a strong readiness response." },
+      { t: "Keep the product as is but add a tutorial to explain the confusing parts.", tier: 1,
+        fb: "A fair short-term fix, but it works around the feedback rather than adapting to it. Reshaping toward the valued feature is stronger." },
+      { t: "Stick with your original design because you spent time on it.", tier: 0,
+        fb: "Refusing to change despite clear feedback shows low adaptability. Readiness means responding to what customers actually value." }
+    ]
+  },
+  {
+    trait: "Informed Decision-Making",
+    situation: "You must choose a launch market now, but you only have partial data.",
+    prompt: "What do you do?",
+    options: [
+      { t: "Decide using the best evidence you have, and plan to adjust as you learn more.", tier: 2,
+        fb: "Ready entrepreneurs make informed decisions even with incomplete information, then improve as new data arrives." },
+      { t: "Delay the decision until you can gather every possible detail.", tier: 1,
+        fb: "Wanting more data is understandable, but waiting for perfect information stalls progress. Readiness means acting on the best available evidence." },
+      { t: "Pick a market at random to save time.", tier: 0,
+        fb: "A random choice ignores the evidence you do have. Informed decision-making uses available data, not guesswork." }
+    ]
+  },
+  {
+    trait: "Continuous Improvement",
+    situation: "Your first test worked, but users pointed out a few clear weaknesses.",
+    prompt: "What's the best next step?",
+    options: [
+      { t: "Refine the idea using the feedback, then test the improved version again.", tier: 2,
+        fb: "Continuous improvement means learning from testing and iterating. Refining and re-testing is a strong readiness capability." },
+      { t: "Fix the biggest issue only and move on to other work.", tier: 1,
+        fb: "Addressing the top issue helps, but stopping there misses gains. Ongoing improvement means keeping the learn-and-refine cycle going." },
+      { t: "Launch as is, since the test mostly succeeded.", tier: 0,
+        fb: "Ignoring known weaknesses skips improvement. Readiness means using feedback to make the idea better before pushing ahead." }
+    ]
+  }
+];
+
+const TOTAL = SITUATIONS.length;
+const MAX = TOTAL * 2;
+let idx = 0, score = 0, answeredCurrent = false;
+
+const stepper = document.getElementById('stepper');
+SITUATIONS.forEach(()=>{ const d=document.createElement('div'); d.className='dot'; stepper.appendChild(d); });
+const dots = stepper.querySelectorAll('.dot');
+
+function renderStep(){
+  answeredCurrent = false;
+  const s = SITUATIONS[idx];
+  document.getElementById('stepLabel').textContent = 'Situation ' + (idx+1) + ' of ' + TOTAL;
+  dots.forEach((d,i)=>{ d.className = 'dot' + (i<idx?' done':'') + (i===idx?' active':''); });
+
+  const host = document.getElementById('cardHost');
+  host.innerHTML = '';
+  const card = document.createElement('div');
+  card.className = 'card';
+
+  const letters = ['A','B','C'];
+  let html = '<span class="trait">'+s.trait+'</span>' +
+             '<div class="situation">'+s.situation+'</div>' +
+             '<div class="prompt">'+s.prompt+'</div><div class="opts">';
+  s.options.forEach((o,i)=>{
+    html += '<button class="opt" data-i="'+i+'"><span class="letter">'+letters[i]+'</span><span>'+o.t+'</span></button>';
+  });
+  html += '</div><div class="fb" id="fb"></div>' +
+          '<div class="actionbar"><button class="btn" id="nextBtn"></button></div>';
+  card.innerHTML = html;
+  host.appendChild(card);
+
+  const tierClass = ['weak','ok','strong'];
+  const tierLabel = ['Weak choice','Acceptable choice','Strong choice'];
+  const selClass  = ['sel-weak','sel-ok','sel-strong'];
+
+  const buttons = card.querySelectorAll('.opt');
+  const fb = card.querySelector('#fb');
+  const nextBtn = card.querySelector('#nextBtn');
+
+  buttons.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+      const o = s.options[+btn.dataset.i];
+      buttons.forEach(b=>b.disabled=true);
+      btn.classList.add(selClass[o.tier]);
+      score += o.tier;
+      document.getElementById('scoreNow').textContent = score;
+      fb.className = 'fb show ' + tierClass[o.tier];
+      fb.innerHTML = '<span class="tier">'+tierLabel[o.tier]+'</span>' + o.fb;
+      nextBtn.textContent = (idx === TOTAL-1) ? 'See results' : 'Next situation';
+      nextBtn.className = 'btn show' + (idx === TOTAL-1 ? ' accent' : '');
+    });
+  });
+
+  nextBtn.addEventListener('click', ()=>{
+    if (idx < TOTAL-1){ idx++; renderStep(); window.scrollTo({top:0,behavior:'smooth'}); }
+    else showResult();
+  });
+}
+
+function showResult(){
+  document.getElementById('cardHost').style.display='none';
+  dots.forEach(d=>d.className='dot done');
+  document.getElementById('stepLabel').textContent = 'Complete';
+  const r = document.getElementById('result');
+  document.getElementById('finalScore').textContent = score;
+  const pct = Math.round(score/MAX*100);
+  document.getElementById('ring').style.setProperty('--pct', pct + '%');
+  let title, msg;
+  if (pct >= 90){
+    title = "Highly ready.";
+    msg = "You showed initiative, resilience, adaptability, informed decision-making, and continuous improvement. That's the mindset and capability entrepreneurial readiness is built on.";
+  } else if (pct >= 60){
+    title = "Building readiness.";
+    msg = "Good judgment overall. Remember: readiness means acting on opportunities, learning from setbacks, adapting to feedback, deciding with the evidence you have, and always improving.";
+  } else {
+    title = "Keep developing it.";
+    msg = "Readiness grows through learning, experience, feedback, and practice. Revisit Section 3 and focus on taking initiative, staying resilient, and improving after every test.";
+  }
+  document.getElementById('resTitle').textContent = title;
+  document.getElementById('resMsg').textContent = msg;
+  r.classList.add('show');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+renderStep();
+</script>
+</body>
+</html>
